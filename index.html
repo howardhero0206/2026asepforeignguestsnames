@@ -170,6 +170,21 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 .ro span{font-size:15px;line-height:1.35}.rc small{display:block;color:var(--mut);font-size:13px;line-height:1.4}
 .go{border:1px solid var(--line);background:var(--chip);border-radius:99px;padding:6px 14px;min-height:40px;font-size:14px}
 .flash{outline:3px solid var(--acc);outline-offset:3px}
+.prow{padding:14px 0;border-bottom:1px solid var(--line)}.prow:last-child{border-bottom:0}.prow[hidden]{display:none}
+.phd{display:grid;grid-template-columns:4em minmax(0,1fr) auto;gap:4px 14px;align-items:start}
+.phd .go{grid-area:auto;align-self:start}
+.pno{color:var(--mut);font:600 14px/1.4 Manrope,"PingFang TC","Microsoft JhengHei",sans-serif;padding-top:3px}.pno small{display:block;font-weight:500;font-size:13px}
+.pt b{font:700 18px/1.3 Manrope,"PingFang TC","Microsoft JhengHei",sans-serif;margin-right:8px;overflow-wrap:anywhere}
+.pt .cc{font-size:12px;padding:1px 8px;white-space:nowrap;vertical-align:2px}.pt small{display:block;color:var(--mut);font-size:14px}
+.pw{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 calc(4em + 14px)}
+.wb{display:inline-flex;gap:8px;align-items:center;padding:4px 12px 4px 4px;min-height:40px;border-radius:99px;border:1px solid var(--line);background:var(--chip);font:600 15px Manrope,"PingFang TC","Microsoft JhengHei",sans-serif}
+.wi{width:30px;height:30px;border-radius:50%;background:var(--btn);color:var(--bink);display:grid;place-items:center;flex:none}.wi svg{width:12px;height:12px;margin-left:2px}
+.wb.on{border-color:var(--acc);background:var(--accbg)}.on .wi{background:var(--acc)}
+.prow.open .pw{display:none}
+.pdet{margin:10px 0 0 calc(4em + 14px)}.pdet[hidden]{display:none}
+.pdet details{border-top:1px solid var(--line);margin-top:10px}.pdet summary{font-size:14px;color:var(--mut);padding:9px 0;min-height:40px;cursor:pointer}
+.pdet details p{font-size:15px;margin:0 0 10px}.pdet details p b{display:inline-block;min-width:4.2em;font-size:13px;color:var(--mut)}
+@media(max-width:720px){.phd{grid-template-columns:3.4em minmax(0,1fr) auto;gap:4px 10px}.pw,.pdet{margin-left:0}}
 html{scroll-padding-top:140px}
 @media(max-width:720px){.row{grid-template-columns:1.6em minmax(0,1fr) auto;grid-template-areas:"no n go" ". o o"}html{scroll-padding-top:175px}}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:min(92vw,560px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
@@ -251,23 +266,32 @@ function guestPanel(id, intro){
   }
   document.getElementById(id).innerHTML = h + '<p class="empty" hidden>找不到符合的名字。</p>';
 }
-function perfCard(p){
+function perfRow(p){
   const q = [p.title, p.team, CC[p.cc], p.lineEn[1], p.lineZh[1], ...p.items.map(e => e[0] + ' ' + e[3])].join(' ');
-  return '<article class="card" data-cc="' + p.cc + '" data-q="' + esc(norm(q)) + '">' +
-    '<div class="top"><span>表演' + p.n + '　' + esc(p.time) + '</span><span class="cc ' + p.cc + '">' + CC[p.cc] + '</span></div>' +
-    '<h3 class="nm">' + esc(p.title) + '</h3><p class="nat">' + esc(p.team) + '</p>' +
-    '<p class="who">英文稿：' + esc(p.en) + '　中文稿：' + esc(p.zh) + '</p>' +
-    '<div class="items">' + p.items.map(e => '<button class="item" data-s="' + reg([e[4]]) + '" aria-label="播放 ' + esc(e[0]) + '"><span class="pi">' + PLAY + '</span>' +
-      '<span class="w">' + esc(e[0]) + '</span><span class="sz">' + esc(e[1]) + (e[2] ? '<u>' + esc(e[2]) + '</u>' : '') + '</span>' +
-      (e[3] ? '<span class="g">' + esc(e[3]) + '</span>' : '<span class="g"></span>') + '</button>').join('') + '</div>' +
-    '<details><summary>看稿子</summary>' + lines([p.lineEn, p.lineZh], p.items.map(e => e[0])) + '</details>' +
-    '</article>';
+  const did = 'pd-' + p.n;
+  return '<div class="prow" data-cc="' + p.cc + '" data-q="' + esc(norm(q)) + '">' +
+    '<div class="phd"><span class="pno">表演' + p.n + '<small>' + esc(p.time) + '</small></span>' +
+    '<div class="pt"><b>' + esc(p.title) + '</b><span class="cc ' + p.cc + '">' + CC[p.cc] + '</span><small>' + esc(p.team) + '</small></div>' +
+    '<button class="go" data-tg="' + did + '" aria-expanded="false" aria-controls="' + did + '">詳細</button></div>' +
+    '<div class="pw">' + p.items.map(e => '<button class="wb" data-s="' + reg([e[4]]) + '" aria-label="播放 ' + esc(e[0]) + '"><span class="wi">' + PLAY + '</span>' + esc(e[0]) + '</button>').join('') + '</div>' +
+    '<div class="pdet" id="' + did + '" hidden>' +
+      '<p class="who">英文稿：' + esc(p.en) + '　中文稿：' + esc(p.zh) + '</p>' +
+      '<div class="items">' + p.items.map(e => '<button class="item" data-s="' + reg([e[4]]) + '" aria-label="播放 ' + esc(e[0]) + '"><span class="pi">' + PLAY + '</span>' +
+        '<span class="w">' + esc(e[0]) + '</span><span class="sz">' + esc(e[1]) + (e[2] ? '<u>' + esc(e[2]) + '</u>' : '') + '</span>' +
+        '<span class="g">' + esc(e[3] || '') + '</span></button>').join('') + '</div>' +
+      '<details><summary>看稿子</summary>' + lines([p.lineEn, p.lineZh], p.items.map(e => e[0])) + '</details>' +
+    '</div></div>';
 }
 listPanel();
 guestPanel('opening', '開幕式唱名裡的國外貴賓，照稿子順序排列。台灣貴賓沒有列進來。');
 document.getElementById('culture').innerHTML =
-  '<p class="note">文化表演12/28(一)下午。表演1、9、12沒有需要特別練的外語名稱，沒有列出來。表演9起換Tina唸英文稿。</p>' +
-  '<div class="grid" style="margin-top:16px;align-items:start">' + D.culture.map(perfCard).join('') + '</div><p class="empty" hidden>找不到符合的名稱。</p>';
+  '<p class="note">文化表演12/28(一)下午，照節目順序排列。點外語名詞可以直接聽；按「詳細」看拆音、中文近似音和稿子。表演1、9、12沒有需要特別練的外語名稱，沒有列出來。表演9起換Tina唸英文稿。</p>' +
+  '<div class="list" style="margin-top:16px">' + D.culture.map(perfRow).join('') + '</div><p class="empty" hidden>找不到符合的名稱。</p>';
+document.getElementById('culture').addEventListener('click', e => {
+  const b = e.target.closest('[data-tg]'); if (!b) return;
+  const d = document.getElementById(b.dataset.tg), open = d.hidden;
+  d.hidden = !open; b.closest('.prow').classList.toggle('open', open); b.setAttribute('aria-expanded', String(open)); b.textContent = open ? '收合' : '詳細';
+});
 
 /* ---------- speech ---------- */
 const synth = window.speechSynthesis;

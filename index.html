@@ -71,7 +71,8 @@ header p{margin:10px 0 0;max-width:62ch;opacity:.88}
 
 <style>
 main{max-width:1240px;margin:auto;padding:18px 16px 80px}
-.help{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;margin-bottom:8px}
+.help{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;margin-bottom:8px;align-items:start}
+#vmiss{color:var(--acc);font-size:14px;margin-left:8px}
 .help details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 16px}
 .help summary{font-weight:700;padding:10px 0;min-height:44px;cursor:pointer}
 .help ul{margin:0 0 12px;padding-left:1.2em}.help li{margin:4px 0}
@@ -81,7 +82,7 @@ main{max-width:1240px;margin:auto;padding:18px 16px 80px}
 </style>
 <main>
 <div class="help">
-<details id="vbox"><summary>沒有聲音？這台裝置的語音</summary>
+<details id="vbox"><summary>沒有聲音？這台裝置的語音<span id="vmiss"></span></summary>
 <div class="vs" id="vs">檢查中…</div>
 <ul>
 <li>聲音是用你手機或電腦內建的語音，每台裝置聽起來不太一樣。上面標紅色的語言，表示這台裝置缺那種語音。</li>
@@ -319,18 +320,19 @@ document.addEventListener('click', e => {
   if (b) speak(+b.dataset.s, b);
 });
 
+const vmiss = document.getElementById('vmiss');
 const CHECK = [['ja-JP','日文'],['ko-KR','韓文'],['vi-VN','越南文'],['th-TH','泰文'],['id-ID','印尼文'],['es-MX','西班牙文'],['en-US','英文']];
 function status(){
   const vs = document.getElementById('vs');
-  if (!synth){ vs.innerHTML = '<span class="no">這個瀏覽器不支援語音朗讀</span>'; document.getElementById('vbox').open = true; return; }
+  if (!synth){ vs.innerHTML = '<span class="no">這個瀏覽器不支援語音朗讀</span>'; vmiss.textContent = '不支援語音'; return; }
   voices = synth.getVoices();
   if (!voices.length){ vs.textContent = '正在讀取語音…'; return; }
   const miss = CHECK.filter(([l]) => !voiceFor(l, false));
   vs.innerHTML = CHECK.map(([l, n]) => voiceFor(l, false) ? '<span>' + n + ' ✓</span>' : '<span class="no">' + n + ' ✗ 缺語音</span>').join('');
-  if (miss.length) document.getElementById('vbox').open = true;
+  vmiss.textContent = miss.length ? '缺' + miss.length + '種語音' : '';
 }
 if (synth){ status(); synth.addEventListener ? synth.addEventListener('voiceschanged', status) : (synth.onvoiceschanged = status); setTimeout(status, 1500);
-  setTimeout(() => { status(); if (!voices.length){ document.getElementById('vs').innerHTML = '<span class="no">這台裝置找不到任何語音，請照下面的說明安裝</span>'; document.getElementById('vbox').open = true; } }, 3000); }
+  setTimeout(() => { status(); if (!voices.length){ document.getElementById('vs').innerHTML = '<span class="no">這台裝置找不到任何語音，請照下面的說明安裝</span>'; vmiss.textContent = '找不到語音'; } }, 3000); }
 else status();
 
 /* ---------- speed ---------- */

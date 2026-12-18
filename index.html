@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ASEP 2026 外賓名字發音</title>
-<meta name="claude:search" content="A pronunciation practice page for event hosts: guest names from Japan, Korea, Vietnam, Thailand, the Philippines, Indonesia and Sri Lanka, grouped into opening ceremony, closing ceremony and cultural performance tabs. Tap a name to hear it read aloud by the device's voice in that language, with syllable breakdowns, Chinese sound-alike hints and tips. Works like a name pronunciation guide or MC cue sheet.">
+<meta name="claude:search" content="A pronunciation practice page for event hosts: guest names from Japan, Korea, Vietnam, Thailand, the Philippines, Indonesia and Sri Lanka, grouped into opening ceremony and cultural performance tabs. Tap a name to hear it read aloud by the device's voice in that language, with syllable breakdowns, Chinese sound-alike hints and tips. Works like a name pronunciation guide or MC cue sheet.">
 <meta property="og:title" content="ASEP 2026 外賓名字發音">
-<meta property="og:description" content="開幕式、閉幕式、文化交流的國外貴賓與外語名稱，按一下就用該國語言唸給你聽。">
-<meta name="description" content="開幕式、閉幕式、文化交流的國外貴賓與外語名稱，按一下就用該國語言唸給你聽。">
+<meta property="og:description" content="開幕式、文化交流的國外貴賓與外語名稱，按一下就用該國語言唸給你聽。">
+<meta name="description" content="開幕式、文化交流的國外貴賓與外語名稱，按一下就用該國語言唸給你聽。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap">
 <style>
@@ -57,7 +57,6 @@ header p{margin:10px 0 0;max-width:62ch;opacity:.88}
 <nav class="bar"><div class="in">
 <div class="tabs" role="tablist">
 <button role="tab" id="t-opening" aria-controls="opening" aria-selected="true">開幕式</button>
-<button role="tab" id="t-closing" aria-controls="closing" aria-selected="false">閉幕式</button>
 <button role="tab" id="t-culture" aria-controls="culture" aria-selected="false">文化交流</button>
 </div>
 <div class="srch"><input id="q" type="search" placeholder="搜尋名字或校名" aria-label="搜尋名字或校名" autocomplete="off"></div>
@@ -159,7 +158,6 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 </style>
 
 <section class="pnl" id="opening" role="tabpanel" aria-labelledby="t-opening"></section>
-<section class="pnl" id="closing" role="tabpanel" aria-labelledby="t-closing" hidden></section>
 <section class="pnl" id="culture" role="tabpanel" aria-labelledby="t-culture" hidden></section>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -225,7 +223,6 @@ function perfCard(p){
     '</article>';
 }
 guestPanel('opening', '開幕式唱名裡的國外貴賓，照稿子順序排列。台灣貴賓沒有列進來。');
-guestPanel('closing', '閉幕式的國外貴賓跟開幕式完全相同，順序也一樣。閉幕式多出的兩位評審是台灣籍，所以沒有列進來。');
 document.getElementById('culture').innerHTML =
   '<p class="note">文化表演12/28(一)下午。表演1、9、12沒有需要特別練的外語名稱，沒有列出來。表演9起換Tina唸英文稿。</p>' +
   '<div class="grid" style="margin-top:16px;align-items:start">' + D.culture.map(perfCard).join('') + '</div><p class="empty" hidden>找不到符合的名稱。</p>';
@@ -334,7 +331,7 @@ function filter(){
   p.querySelector('.empty').hidden = n > 0;
 }
 function show(id){
-  if (!['opening','closing','culture'].includes(id)) id = 'opening';
+  if (!['opening','culture'].includes(id)) id = 'opening';
   tabs.forEach(t => t.setAttribute('aria-selected', String(t.getAttribute('aria-controls') === id)));
   document.querySelectorAll('.pnl').forEach(p => p.hidden = p.id !== id);
   buildC();

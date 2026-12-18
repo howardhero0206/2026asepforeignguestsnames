@@ -84,10 +84,10 @@ main{max-width:1240px;margin:auto;padding:18px 16px 80px}
 <details id="vbox"><summary>沒有聲音？這台裝置的語音</summary>
 <div class="vs" id="vs">檢查中…</div>
 <ul>
-<li>聲音是用你手機或電腦內建的語音，每台裝置聽起來不太一樣。</li>
-<li>iPhone沒有聲音時，先確認側邊的靜音開關沒有打開。</li>
-<li>上面標紅色的語言表示這台裝置缺語音。Windows電腦建議改用Microsoft Edge開這個網頁，內建的多國語音最齊全；也可以到「設定 &gt; 時間與語言 &gt; 語音」新增。</li>
-<li>iPhone、iPad、Mac可以到「設定 &gt; 輔助使用 &gt; 朗讀內容(Spoken Content) &gt; 聲音」下載語音。</li>
+<li>聲音是用你手機或電腦內建的語音，每台裝置聽起來不太一樣。上面標紅色的語言，表示這台裝置缺那種語音。</li>
+<li><b>iPhone、iPad</b>：沒有聲音時，先確認側邊的靜音開關沒有打開。缺語音可以到「設定 &gt; 輔助使用 &gt; 朗讀內容(Spoken Content) &gt; 聲音」下載。Mac在「系統設定」的同一個位置。</li>
+<li><b>Android手機</b>：建議用Chrome開這個網頁，沒聲音時先把「媒體音量」調大。缺語音的話，到「設定」用搜尋找「文字轉語音」(各家手機的選單位置不同，用搜尋最快)，把「偏好的引擎」設成「Google語音服務」，再按旁邊的齒輪 &gt; 「安裝語音資料」，下載日文、韓文、越南文、泰文、印尼文。三星手機預設是三星自己的語音引擎，語言比較少，換成Google的會比較齊全。下載完把Chrome關掉重開，這裡的紅色標記就會消失。</li>
+<li><b>Windows電腦</b>：建議用Microsoft Edge開這個網頁，內建的多國語音最齊全；也可以到「設定 &gt; 時間與語言 &gt; 語音」新增。</li>
 </ul>
 </details>
 <details><summary>各國發音小規則</summary>
@@ -329,7 +329,8 @@ function status(){
   vs.innerHTML = CHECK.map(([l, n]) => voiceFor(l, false) ? '<span>' + n + ' ✓</span>' : '<span class="no">' + n + ' ✗ 缺語音</span>').join('');
   if (miss.length) document.getElementById('vbox').open = true;
 }
-if (synth){ status(); synth.addEventListener ? synth.addEventListener('voiceschanged', status) : (synth.onvoiceschanged = status); setTimeout(status, 1500); }
+if (synth){ status(); synth.addEventListener ? synth.addEventListener('voiceschanged', status) : (synth.onvoiceschanged = status); setTimeout(status, 1500);
+  setTimeout(() => { status(); if (!voices.length){ document.getElementById('vs').innerHTML = '<span class="no">這台裝置找不到任何語音，請照下面的說明安裝</span>'; document.getElementById('vbox').open = true; } }, 3000); }
 else status();
 
 /* ---------- speed ---------- */

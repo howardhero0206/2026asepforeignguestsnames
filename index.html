@@ -162,7 +162,12 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 .org b{display:block;font:700 17px/1.3 Manrope,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-wrap:anywhere}
 .oz{display:block;font-size:14px;color:var(--mut)}.ot{display:block;font-size:14px;color:var(--acc);margin-top:2px}
 .list{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:2px 14px}
-.row{display:grid;grid-template-columns:2em minmax(0,1fr) minmax(0,1.25fr) auto;grid-template-areas:"no n o go";gap:8px 16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.row{padding:12px 0;border-bottom:1px solid var(--line)}
+.rg{display:grid;grid-template-columns:2em minmax(0,1fr) minmax(0,1.25fr) auto;grid-template-areas:"no n o go";gap:8px 16px;align-items:center}
+.rdet{margin:8px 0 0 calc(2em + 16px)}.rdet[hidden]{display:none}.rdet .parts{margin-top:6px}
+.pdet details,.rdet details{border-top:1px solid var(--line);margin-top:10px}.rdet summary{font-size:14px;color:var(--mut);padding:9px 0;min-height:40px;cursor:pointer}
+.rdet details p{font-size:15px;margin:0 0 10px}.rdet details p b{display:inline-block;min-width:4.2em;font-size:13px;color:var(--mut)}
+.go.up{display:block;margin:8px 0 0 auto}
 .row:last-child{border-bottom:0}.row[hidden]{display:none}
 .rno{grid-area:no;color:var(--mut);font:600 14px Manrope,sans-serif}.rn{grid-area:n}.ro{grid-area:o}.go{grid-area:go}
 .rc{display:flex;gap:10px;align-items:center}
@@ -182,11 +187,11 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 .wb.on{border-color:var(--acc);background:var(--accbg)}.on .wi{background:var(--acc)}
 .prow.open .pw{display:none}
 .pdet{margin:10px 0 0 calc(4em + 14px)}.pdet[hidden]{display:none}
-.pdet details{border-top:1px solid var(--line);margin-top:10px}.pdet summary{font-size:14px;color:var(--mut);padding:9px 0;min-height:40px;cursor:pointer}
+.pdet summary{font-size:14px;color:var(--mut);padding:9px 0;min-height:40px;cursor:pointer}
 .pdet details p{font-size:15px;margin:0 0 10px}.pdet details p b{display:inline-block;min-width:4.2em;font-size:13px;color:var(--mut)}
 @media(max-width:720px){.phd{grid-template-columns:3.4em minmax(0,1fr) auto;gap:4px 10px}.pw,.pdet{margin-left:0}}
 html{scroll-padding-top:140px}
-@media(max-width:720px){.row{grid-template-columns:1.6em minmax(0,1fr) auto;grid-template-areas:"no n go" ". o o"}html{scroll-padding-top:175px}}
+@media(max-width:720px){.rg{grid-template-columns:1.6em minmax(0,1fr) auto;grid-template-areas:"no n go" ". o o"}.rdet{margin-left:0}html{scroll-padding-top:175px}}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:min(92vw,560px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 #toast.show{opacity:.95}
 </style>
@@ -221,48 +226,33 @@ function lines(arr, terms){
 function xbtn(e){
   return '<button class="xb" data-s="' + reg([e[4]]) + '" aria-label="播放 ' + esc(e[0]) + '"><b>' + esc(e[0]) + '</b><i>' + esc(e[1]) + '</i>' + (e[2] ? '<span>' + esc(e[2]) + '</span>' : '') + '</button>';
 }
-function guestCard(g, label, key){
-  const full = reg(g.parts.map(p => p[3]));
-  const nat = [g.native, g.reading].filter(Boolean).join('　');
-  const q = [g.name, g.native, g.reading, CC[g.cc], g.org.en, g.org.zh, g.en, g.zh, ...g.extras.map(e => e[0] + ' ' + e[3])].join(' ');
-  const terms = [g.name, g.native.replace(/ /g,''), g.reading.replace(/ /g,''), g.org.en, g.org.zh, ...g.extras.map(e => e[0])];
-  return '<article class="card" id="g-' + key + '-' + g.no + '" data-cc="' + g.cc + '" data-q="' + esc(norm(q)) + '">' +
-    '<div class="top"><span>' + esc(label) + ' ' + esc(g.no) + '</span><span class="cc ' + g.cc + '">' + CC[g.cc] + '</span></div>' +
-    '<div class="hd"><button class="play" data-s="' + full + '" aria-label="播放 ' + esc(g.name) + '">' + PLAY + '</button>' +
-    '<div><span class="ol">姓名</span><h3 class="nm">' + esc(g.name) + '</h3>' + (nat ? '<p class="nat">' + esc(nat) + '</p>' : '') + '</div></div>' +
-    '<div class="parts">' + g.parts.map(p => '<button class="part" data-s="' + reg([p[3]]) + '" aria-label="播放 ' + esc(p[0]) + '"><b>' + esc(p[0]) + '</b><span class="s">' + esc(p[1]) + '</span>' + (p[2] ? '<span class="z">' + esc(p[2]) + '</span>' : '') + '</button>').join('') + '</div>' +
-    (g.tip ? '<p class="tip">' + esc(g.tip) + '</p>' : '') +
-    orgBox(g.org) +
-    (g.extras.length ? '<div class="ex"><span>拆開聽</span>' + g.extras.map(xbtn).join('') + '</div>' : '') +
-    '<details><summary>看稿子</summary>' + lines([['Howard', g.en], ['Tina', g.zh]], terms) + '</details>' +
-    '</article>';
-}
 function orgBox(o){
   return '<div class="org"><button class="op" data-s="' + reg(o.say) + '" aria-label="播放機構 ' + esc(o.en) + '">' + PLAY + '</button>' +
     '<div><span class="ol">所屬機構</span><b>' + esc(o.en) + '</b><span class="oz">' + esc(o.zh) + '</span>' + (o.tip ? '<span class="ot">' + esc(o.tip) + '</span>' : '') + '</div></div>';
 }
-function listPanel(){
-  let h = '<p class="note">開幕式唱名的國外貴賓，照稿子順序排列。左邊的播放鍵唸姓名，右邊的唸所屬機構；按「詳細」可以看拆音和小提醒。</p>';
+function listPanel(id){
+  let h = '<p class="note">開幕式唱名的國外貴賓，照稿子順序排列。左邊的播放鍵唸姓名，右邊的唸所屬機構；按「詳細」展開拆音、小提醒和稿子，再按一次「收合」就收回去。</p>';
   for (const s of D.sections){
     h += '<h2>' + esc(s.title) + '</h2><p>' + esc(s.sub) + '</p><div class="list">' + D.guests[s.key].map(g => {
       const q = [g.name, g.native, g.reading, CC[g.cc], g.org.en, g.org.zh].join(' ');
-      return '<div class="row" data-cc="' + g.cc + '" data-q="' + esc(norm(q)) + '">' +
+      const did = id + '-' + s.key + '-' + g.no;
+      const terms = [g.name, g.native.replace(/ /g,''), g.reading.replace(/ /g,''), g.org.en, g.org.zh, ...g.extras.map(e => e[0])];
+      return '<div class="row" data-cc="' + g.cc + '" data-q="' + esc(norm(q)) + '"><div class="rg">' +
         '<span class="rno">' + esc(g.no) + '</span>' +
         '<div class="rc rn"><button class="rp" data-s="' + reg(g.parts.map(p => p[3])) + '" aria-label="播放 ' + esc(g.name) + '">' + PLAY + '</button>' +
         '<div><b>' + esc(g.name) + '</b><span class="cc ' + g.cc + '">' + CC[g.cc] + '</span>' + ((g.native || g.reading) ? '<small>' + esc(g.native || g.reading) + '</small>' : '') + '</div></div>' +
         '<div class="rc ro"><button class="rp" data-s="' + reg(g.org.say) + '" aria-label="播放機構 ' + esc(g.org.en) + '">' + PLAY + '</button>' +
         '<div><span>' + esc(g.org.en) + '</span><small>' + esc(g.org.zh) + '</small></div></div>' +
-        '<button class="go" data-go="g-' + s.key + '-' + g.no + '">詳細</button></div>';
+        '<button class="go" data-tg="' + did + '" aria-expanded="false" aria-controls="' + did + '">詳細</button></div>' +
+        '<div class="rdet" id="' + did + '" hidden>' +
+          '<div class="parts">' + g.parts.map(p => '<button class="part" data-s="' + reg([p[3]]) + '" aria-label="播放 ' + esc(p[0]) + '"><b>' + esc(p[0]) + '</b><span class="s">' + esc(p[1]) + '</span>' + (p[2] ? '<span class="z">' + esc(p[2]) + '</span>' : '') + '</button>').join('') + '</div>' +
+          (g.tip ? '<p class="tip">' + esc(g.tip) + '</p>' : '') +
+          (g.org.tip ? '<p class="tip">機構：' + esc(g.org.tip) + '</p>' : '') +
+          (g.extras.length ? '<div class="ex"><span>拆開聽</span>' + g.extras.map(xbtn).join('') + '</div>' : '') +
+          '<details><summary>看稿子</summary>' + lines([['Howard', g.en], ['Tina', g.zh]], terms) + '</details>' +
+          '<button class="go up" data-tg="' + did + '">收合</button>' +
+        '</div></div>';
     }).join('') + '</div>';
-  }
-  document.getElementById('list').innerHTML = h + '<p class="empty" hidden>找不到符合的名字。</p>';
-}
-function guestPanel(id, intro){
-  let h = intro ? '<p class="note">' + intro + '</p>' : '';
-  for (const s of D.sections){
-    const list = D.guests[s.key];
-    h += '<h2>' + esc(s.title) + '</h2><p>' + esc(s.sub) + '</p><div class="grid">' +
-      list.map(g => guestCard(g, s.label, s.key)).join('') + '</div>';
   }
   document.getElementById(id).innerHTML = h + '<p class="empty" hidden>找不到符合的名字。</p>';
 }
@@ -280,17 +270,20 @@ function perfRow(p){
         '<span class="w">' + esc(e[0]) + '</span><span class="sz">' + esc(e[1]) + (e[2] ? '<u>' + esc(e[2]) + '</u>' : '') + '</span>' +
         '<span class="g">' + esc(e[3] || '') + '</span></button>').join('') + '</div>' +
       '<details><summary>看稿子</summary>' + lines([p.lineEn, p.lineZh], p.items.map(e => e[0])) + '</details>' +
+      '<button class="go up" data-tg="' + did + '">收合</button>' +
     '</div></div>';
 }
-listPanel();
-guestPanel('opening', '開幕式唱名裡的國外貴賓，照稿子順序排列。台灣貴賓沒有列進來。');
+listPanel('list');
+listPanel('opening');
 document.getElementById('culture').innerHTML =
-  '<p class="note">文化表演12/28(一)下午，照節目順序排列。點外語名詞可以直接聽；按「詳細」看拆音、中文近似音和稿子。表演1、9、12沒有需要特別練的外語名稱，沒有列出來。表演9起換Tina唸英文稿。</p>' +
+  '<p class="note">文化表演12/28(一)下午，照節目順序排列。點外語名詞可以直接聽；按「詳細」看拆音、中文近似音和稿子。表演1、9、12沒有需要特別練的外語名稱，沒有列出來。</p>' +
   '<div class="list" style="margin-top:16px">' + D.culture.map(perfRow).join('') + '</div><p class="empty" hidden>找不到符合的名稱。</p>';
-document.getElementById('culture').addEventListener('click', e => {
+document.addEventListener('click', e => {
   const b = e.target.closest('[data-tg]'); if (!b) return;
-  const d = document.getElementById(b.dataset.tg), open = d.hidden;
-  d.hidden = !open; b.closest('.prow').classList.toggle('open', open); b.setAttribute('aria-expanded', String(open)); b.textContent = open ? '收合' : '詳細';
+  const d = document.getElementById(b.dataset.tg), open = d.hidden, row = d.closest('[data-cc]');
+  d.hidden = !open; row.classList.toggle('open', open);
+  row.querySelectorAll('[data-tg]:not(.up)').forEach(x => { x.setAttribute('aria-expanded', String(open)); x.textContent = open ? '收合' : '詳細'; });
+  if (!open && b.classList.contains('up') && row.getBoundingClientRect().top < 0) row.scrollIntoView({block: 'start'});
 });
 
 /* ---------- speech ---------- */
@@ -408,14 +401,6 @@ function show(id){
 tabs.forEach(t => t.addEventListener('click', () => { const id = t.getAttribute('aria-controls'); if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id); show(id); }));
 addEventListener('hashchange', () => show(location.hash.slice(1)));
 qEl.addEventListener('input', filter);
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-go]'); if (!b) return;
-  history.replaceState(null, '', '#opening'); show('opening');
-  const el = document.getElementById(b.dataset.go);
-  if (el.hidden){ qEl.value = ''; cc = 'all'; buildC(); filter(); }
-  el.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
-  el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1800);
-});
 show(location.hash.slice(1));
 }
 </script>
